@@ -8,6 +8,7 @@ import Storefront from '@/pages/Storefront';
 import MyCodes from '@/pages/MyCodes';
 import Wallet from '@/pages/Wallet';
 import Admin from '@/pages/Admin';
+import Account from '@/pages/Account';
 import {
   Route,
   Switch,
@@ -49,6 +50,7 @@ function Router() {
         <Route path="/" component={Storefront} />
         <Route path="/my-codes" component={MyCodes} />
         <Route path="/wallet" component={Wallet} />
+        <Route path="/account" component={Account} />
         <Route path="/admin" component={Admin} />
         <Route component={NotFound} />
       </Switch>

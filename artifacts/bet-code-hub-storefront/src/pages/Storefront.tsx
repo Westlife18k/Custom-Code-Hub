@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
+import { AccountChip } from '@/components/account-chip';
 import {
   useInitializePayment,
   useListPackages,
@@ -109,9 +110,9 @@ export default function Storefront() {
       </div>
       <div className="bch-shell">
         <header className="bch-header">
-          <a className="bch-brand" href="#top" aria-label="Bet Code Hub home" data-testid="link-home-brand">
+          <a className="bch-brand" href="#top" aria-label="BKAY home" data-testid="link-home-brand">
             <span className="bch-mark"><ShieldCheck size={18} strokeWidth={1.8} /></span>
-            <span className="bch-brand-name">BET <span>CODE</span> HUB</span>
+            <span className="bch-brand-name">BKAY</span>
           </a>
           <button
             className="bch-menu-button"
@@ -127,6 +128,7 @@ export default function Storefront() {
             <a href="#packages" onClick={closeMenu} data-testid="link-packages">Packages</a>
             <Link href="/my-codes" onClick={closeMenu} data-testid="link-my-codes">My codes</Link>
             <Link href="/wallet" onClick={closeMenu} data-testid="link-wallet">Wallet</Link>
+            <AccountChip onNavigate={closeMenu} />
             <a className="bch-nav-cta" href="#packages" onClick={closeMenu} data-testid="link-browse-packages">
               Browse packages <ArrowRight size={14} />
             </a>
@@ -144,6 +146,7 @@ export default function Storefront() {
             <div className="bch-actions">
               <a className="bch-button" href="#packages" data-testid="link-explore-packages">Explore packages <ArrowDown size={15} /></a>
               <a className="bch-text-link" href="#how-it-works" data-testid="link-how-it-works">How it works <ArrowRight size={14} /></a>
+              <Link className="bch-text-link" href="/account" data-testid="link-create-account">Create free account <ArrowRight size={14} /></Link>
             </div>
             <div className="bch-hero-note"><LockKeyhole size={13} /> Checkout runs on Paystack · codes unlock after payment.</div>
           </div>
@@ -271,8 +274,8 @@ export default function Storefront() {
 
       <footer className="bch-footer">
         <div className="bch-shell bch-footer-row">
-          <span className="bch-footer-brand">BET <span>CODE</span> HUB</span>
-          <span className="bch-footer-copy">© {new Date().getFullYear()} Bet Code Hub · Secure checkout by Paystack.</span>
+          <span className="bch-footer-brand">BKAY</span>
+          <span className="bch-footer-copy">© {new Date().getFullYear()} BKAY · Secure checkout by Paystack.</span>
           <Link className="bch-footer-link" href="/my-codes" data-testid="link-footer-my-codes">My codes <ArrowRight size={12} /></Link>
         </div>
       </footer>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
+import { AccountChip } from '@/components/account-chip';
 import {
   ArrowRight,
   BadgeCheck,
@@ -216,13 +217,14 @@ export default function Wallet() {
               <BadgeCheck size={18} />
             </span>
             <span className="bch-brand-name">
-              BET CODE <span>HUB</span>
+              BKAY
             </span>
           </Link>
           <nav className="bch-nav bch-nav-static">
             <Link href="/">Packages</Link>
             <Link href="/my-codes">My codes</Link>
             <Link href="/wallet">Wallet</Link>
+            <AccountChip />
             <Link href="/my-codes" className="bch-nav-cta">
               Find a code <ArrowRight size={14} />
             </Link>
@@ -239,7 +241,7 @@ export default function Wallet() {
             Top up and <em>keep playing</em>
           </h1>
           <p>
-            Fund your Bet Code Hub wallet with Mobile Money or card through Paystack. Your balance is
+            Fund your BKAY wallet with Mobile Money or card through Paystack. Your balance is
             credited only after Paystack confirms the payment on our server.
           </p>
         </div>
@@ -407,7 +409,7 @@ export default function Wallet() {
       <footer className="bch-footer">
         <div className="bch-shell bch-footer-row">
           <span className="bch-footer-brand">
-            BET CODE <span>HUB</span>
+            BKAY
           </span>
           <span className="bch-footer-copy">18+ only. Bet responsibly. Test-mode payments.</span>
           <Link href="/" className="bch-footer-link">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link, useSearch } from 'wouter';
+import { AccountChip } from '@/components/account-chip';
 import { z } from 'zod';
 import { ArrowRight, CircleHelp, Copy, Loader2, LockKeyhole, ShieldCheck, Ticket } from 'lucide-react';
 import { useLookupOrder, type OrderCode } from '@workspace/api-client-react';
@@ -104,13 +105,14 @@ export default function MyCodes() {
       </div>
       <div className="bch-shell">
         <header className="bch-header">
-          <Link className="bch-brand" href="/" aria-label="Bet Code Hub home" data-testid="link-home-brand">
+          <Link className="bch-brand" href="/" aria-label="BKAY home" data-testid="link-home-brand">
             <span className="bch-mark"><ShieldCheck size={18} strokeWidth={1.8} /></span>
-            <span className="bch-brand-name">BET <span>CODE</span> HUB</span>
+            <span className="bch-brand-name">BKAY</span>
           </Link>
           <nav className="bch-nav bch-nav-static" aria-label="Main navigation">
             <Link href="/" data-testid="link-home">Home</Link>
             <Link href="/wallet" data-testid="link-wallet">Wallet</Link>
+            <AccountChip />
             <Link className="bch-nav-cta" href="/#packages" data-testid="link-browse-packages">
               Browse packages <ArrowRight size={14} />
             </Link>
@@ -248,8 +250,8 @@ export default function MyCodes() {
 
       <footer className="bch-footer">
         <div className="bch-shell bch-footer-row">
-          <span className="bch-footer-brand">BET <span>CODE</span> HUB</span>
-          <span className="bch-footer-copy">© {new Date().getFullYear()} Bet Code Hub · Secure checkout by Paystack.</span>
+          <span className="bch-footer-brand">BKAY</span>
+          <span className="bch-footer-copy">© {new Date().getFullYear()} BKAY · Secure checkout by Paystack.</span>
           <Link className="bch-footer-link" href="/" data-testid="link-footer-home">Return home <ArrowRight size={12} /></Link>
         </div>
       </footer>
