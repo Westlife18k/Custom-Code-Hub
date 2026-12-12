@@ -255,6 +255,15 @@ function mapAdminPackage(row: Record<string, unknown>): AdminPackage {
   };
 }
 
+function mapUser(row: Record<string, unknown>): UserRecord {
+  return {
+    id: String(row["id"]),
+    email: String(row["email"]),
+    name: toText(row["name"]),
+    createdAt: String(row["created_at"] ?? ""),
+  };
+}
+
 const ADMIN_PACKAGE_COLUMNS =
   "id, title, description, price_kobo, total_odds, match_count, betting_code, active, created_at";
 
