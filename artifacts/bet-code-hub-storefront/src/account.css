@@ -1,0 +1,303 @@
+/* ---------------------------------------------------------------------------
+   Account UI — header chip + sign in / create account page.
+   Same white + sea blue palette as the storefront.
+   --------------------------------------------------------------------------- */
+
+.bch-account-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border: 1px solid #0d7d94;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0d7d94;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bch-account-chip:hover {
+  background: #0d7d94;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.bch-account-chip.is-signed-in {
+  border-color: #cfe6ee;
+  background: #e8f5f9;
+  color: #0b5f72;
+}
+
+.bch-account-chip.is-signed-in:hover {
+  background: #d7ecf3;
+  color: #0b5f72;
+}
+
+.bch-account-chip.is-placeholder {
+  visibility: hidden;
+}
+
+.bch-account-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bch-account-signout {
+  border: 0;
+  background: none;
+  padding: 6px 4px;
+  color: #5a7683;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bch-account-signout:hover:not(:disabled) {
+  color: #0f2b33;
+}
+
+.bch-account-signout:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* --- Sign in / create account page --------------------------------------- */
+
+.bch-account-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 28px;
+  align-items: start;
+  padding: 44px 0 64px;
+}
+
+.bch-account-card {
+  border: 1px solid #dbe9ef;
+  border-radius: 20px;
+  background: #ffffff;
+  padding: 30px;
+  box-shadow: 0 1px 2px rgba(15, 43, 51, 0.04), 0 12px 30px -22px rgba(15, 43, 51, 0.35);
+}
+
+.bch-account-head h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(26px, 3vw, 33px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #0f2b33;
+}
+
+.bch-account-head p {
+  margin: 0;
+  color: #5a7683;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.bch-account-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 24px 0 20px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1f8fb;
+}
+
+.bch-account-tab {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  padding: 10px 12px;
+  color: #5a7683;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bch-account-tab.is-active {
+  background: #ffffff;
+  color: #0b5f72;
+  box-shadow: 0 1px 3px rgba(15, 43, 51, 0.12);
+}
+
+.bch-account-form {
+  display: grid;
+  gap: 16px;
+}
+
+.bch-field {
+  display: grid;
+  gap: 7px;
+}
+
+.bch-field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f2b33;
+}
+
+.bch-field-label em {
+  font-style: normal;
+  font-weight: 500;
+  color: #7d97a2;
+}
+
+.bch-field-input {
+  width: 100%;
+  border: 1px solid #dbe9ef;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: #0f2b33;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bch-field-input::placeholder {
+  color: #9fb4bd;
+}
+
+.bch-field-input:focus {
+  outline: none;
+  border-color: #0d7d94;
+  box-shadow: 0 0 0 3px rgba(13, 125, 148, 0.14);
+}
+
+.bch-form-error {
+  margin: 0;
+  border: 1px solid #f3d2c9;
+  border-radius: 12px;
+  background: #fdf4f1;
+  padding: 11px 13px;
+  color: #a4452a;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.bch-button-block {
+  width: 100%;
+  justify-content: center;
+}
+
+.bch-spin {
+  animation: bch-rotate 0.9s linear infinite;
+}
+
+@keyframes bch-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bch-account-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: #7d97a2;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.bch-account-foot svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.bch-account-aside {
+  border: 1px solid #dbe9ef;
+  border-radius: 20px;
+  background: #f5fbfd;
+  padding: 26px;
+}
+
+.bch-account-aside h2 {
+  margin: 0 0 16px;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: #0f2b33;
+}
+
+.bch-account-benefits {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bch-benefit {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+}
+
+.bch-benefit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #d3e7ee;
+  color: #0d7d94;
+}
+
+.bch-benefit strong {
+  display: block;
+  font-size: 13.5px;
+  color: #0f2b33;
+}
+
+.bch-benefit p {
+  margin: 3px 0 0;
+  color: #5a7683;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.bch-account-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #dbe9ef;
+  color: #5a7683;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.bch-account-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: #0d7d94;
+}
+
+@media (max-width: 860px) {
+  .bch-account-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 32px 0 48px;
+  }
+
+  .bch-account-card,
+  .bch-account-aside {
+    padding: 22px;
+    border-radius: 16px;
+  }
+}
