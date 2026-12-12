@@ -112,6 +112,48 @@ export type CreditDepositInput = {
 };
 
 /**
+ * A registered customer. The password hash is deliberately kept out of this
+ * shape so it can be returned to the client safely.
+ */
+export type UserRecord = {
+  id: string;
+  email: string;
+  name: string | null;
+  createdAt: string;
+};
+
+/** A user plus the stored hash, only used by the sign-in path. */
+export type UserWithSecret = {
+  user: UserRecord;
+  passwordHash: string;
+};
+
+export type CreateUserInput = {
+  email: string;
+  name: string | null;
+  /** Already hashed by the caller; the store never sees plaintext. */
+  passwordHash: string;
+};
+
+/** An order belonging to a signed-in customer, for their account history. */
+export type AccountOrder = {
+  reference: string;
+  title: string;
+  amountKobo: number;
+  status: OrderStatus;
+  paidAt: string | null;
+  createdAt: string;
+};
+
+/** A paid order's betting code, released to the account that owns it. */
+export type AccountCode = {
+  reference: string;
+  title: string;
+  code: string;
+  paidAt: string | null;
+};
+
+/**
  * Minimal persistence surface used by the HTTP routes. Two implementations
  * exist so the API works with a provisioned Postgres database and, when none
  * is configured, with an embedded SQLite file that is created and seeded on
@@ -159,4 +201,14 @@ export interface Store {
    * credit; the second caller receives `already_credited`.
    */
   creditDeposit(input: CreditDepositInput): Promise<CreditOutcome>;
+
+  // --- Customer accounts --------------------------------------------------
+  /** Returns "email_taken" when the unique email index already holds a row. */
+  createUser(input: CreateUserInput): Promise<UserRecord | "email_taken">;
+  findUserByEmail(email: string): Promise<UserWithSecret | null>;
+  findUserById(id: string): Promise<UserRecord | null>;
+  /** Orders placed with this email, newest first (codes never included). */
+  listAccountOrders(email: string, limit: number): Promise<AccountOrder[]>;
+  /** Paid orders only: the codes the signed-in owner may see. */
+  listAccountCodes(email: string, limit: number): Promise<AccountCode[]>;
 }

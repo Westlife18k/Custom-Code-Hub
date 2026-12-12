@@ -11,10 +11,13 @@ import {
 import { logger } from "../logger";
 import { SEED_PACKAGES } from "./seed-data";
 import type {
+  AccountCode,
+  AccountOrder,
   AdminPackage,
   CreateDepositInput,
   CreateOrderInput,
   CreatePackageInput,
+  CreateUserInput,
   CreditDepositInput,
   CreditOutcome,
   DeletePackageOutcome,
@@ -27,6 +30,8 @@ import type {
   StorePackage,
   StorePackagePrice,
   UpdatePackageInput,
+  UserRecord,
+  UserWithSecret,
   WalletSummary,
 } from "./types";
 
@@ -87,6 +92,15 @@ const SCHEMA_STATEMENTS = [
     amount_pesewas integer not null,
     created_at timestamptz not null default now()
   )`,
+  // Customer accounts. Email is the key orders and wallets already use, so an
+  // account is a credential attached to an address rather than a new owner id.
+  sql`create table if not exists users (
+    id uuid primary key default gen_random_uuid(),
+    email text unique not null,
+    name text,
+    password_hash text not null,
+    created_at timestamptz not null default now()
+  )`,
 ];
 
 function mapDeposit(row: {
@@ -109,6 +123,31 @@ function mapDeposit(row: {
     paidAt: row.paidAt === null ? null : new Date(row.paidAt).toISOString(),
     createdAt: row.createdAt === null ? "" : new Date(row.createdAt).toISOString(),
   };
+}
+
+function mapUser(row: Record<string, unknown>): UserRecord {
+  const createdAt = row["created_at"];
+  return {
+    id: String(row["id"]),
+    email: String(row["email"]),
+    name: row["name"] === null || row["name"] === undefined ? null : String(row["name"]),
+    createdAt:
+      createdAt === null || createdAt === undefined ? "" : new Date(createdAt as string).toISOString(),
+  };
+}
+
+/**
+ * Drizzle's `execute` returns driver-shaped results; node-postgres exposes
+ * `.rows` while some drivers return the array directly. Normalising here keeps
+ * the account queries readable and driver-agnostic.
+ */
+async function runQuery(
+  statement: Parameters<typeof db.execute>[0],
+): Promise<Record<string, unknown>[]> {
+  const result = (await db.execute(statement)) as unknown;
+  if (Array.isArray(result)) return result as Record<string, unknown>[];
+  const rows = (result as { rows?: unknown })?.rows;
+  return Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [];
 }
 
 const DEPOSIT_COLUMNS = {
@@ -177,6 +216,81 @@ export function createPostgresStore(): Store {
         .returning({ id: packagesTable.id });
 
       logger.info({ backend: "postgres", seeded: inserted.length }, "Database ready");
+    },
+
+    // --- Customer accounts ------------------------------------------------
+    async createUser(input: CreateUserInput): Promise<UserRecord | "email_taken"> {
+      const email = input.email.trim().toLowerCase();
+      const rows = await runQuery(sql`
+        insert into users (email, name, password_hash)
+        values (${email}, ${input.name}, ${input.passwordHash})
+        on conflict (email) do nothing
+        returning id, email, name, created_at
+      `);
+
+      const row = rows[0];
+      if (!row) return "email_taken";
+      return mapUser(row);
+    },
+
+    async findUserByEmail(email: string): Promise<UserWithSecret | null> {
+      const rows = await runQuery(sql`
+        select id, email, name, password_hash, created_at
+          from users
+         where email = ${email.trim().toLowerCase()}
+         limit 1
+      `);
+
+      const row = rows[0];
+      if (!row) return null;
+      return { user: mapUser(row), passwordHash: String(row["password_hash"]) };
+    },
+
+    async findUserById(id: string): Promise<UserRecord | null> {
+      const rows = await runQuery(sql`
+        select id, email, name, created_at from users where id = ${id} limit 1
+      `);
+
+      const row = rows[0];
+      return row ? mapUser(row) : null;
+    },
+
+    async listAccountOrders(email: string, limit: number): Promise<AccountOrder[]> {
+      const rows = await runQuery(sql`
+        select o.reference, p.title, o.amount_kobo, o.status, o.paid_at, o.created_at
+          from orders o
+          join packages p on p.id = o.package_id
+         where lower(o.customer_email) = ${email.trim().toLowerCase()}
+         order by o.created_at desc
+         limit ${limit}
+      `);
+
+      return rows.map((row) => ({
+        reference: String(row["reference"]),
+        title: String(row["title"]),
+        amountKobo: Number(row["amount_kobo"]),
+        status: String(row["status"]) as OrderStatus,
+        paidAt: row["paid_at"] === null || row["paid_at"] === undefined ? null : new Date(row["paid_at"] as string).toISOString(),
+        createdAt: row["created_at"] === null || row["created_at"] === undefined ? "" : new Date(row["created_at"] as string).toISOString(),
+      }));
+    },
+
+    async listAccountCodes(email: string, limit: number): Promise<AccountCode[]> {
+      const rows = await runQuery(sql`
+        select o.reference, p.title, p.betting_code, o.paid_at
+          from orders o
+          join packages p on p.id = o.package_id
+         where lower(o.customer_email) = ${email.trim().toLowerCase()} and o.status = 'paid'
+         order by o.paid_at desc, o.created_at desc
+         limit ${limit}
+      `);
+
+      return rows.map((row) => ({
+        reference: String(row["reference"]),
+        title: String(row["title"]),
+        code: String(row["betting_code"]),
+        paidAt: row["paid_at"] === null || row["paid_at"] === undefined ? null : new Date(row["paid_at"] as string).toISOString(),
+      }));
     },
 
     async listActivePackages(): Promise<StorePackage[]> {

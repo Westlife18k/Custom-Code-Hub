@@ -5,6 +5,7 @@ import ordersRouter from "./orders";
 import paymentsRouter from "./payments";
 import depositsRouter from "./deposits";
 import adminRouter from "./admin";
+import accountRouter from "./account";
 
 const router: IRouter = Router();
 

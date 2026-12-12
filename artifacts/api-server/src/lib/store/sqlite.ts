@@ -7,10 +7,13 @@ import { createRequire } from "node:module";
 import { logger } from "../logger";
 import { SEED_PACKAGES } from "./seed-data";
 import type {
+  AccountCode,
+  AccountOrder,
   AdminPackage,
   CreateDepositInput,
   CreateOrderInput,
   CreatePackageInput,
+  CreateUserInput,
   CreditDepositInput,
   CreditOutcome,
   DeletePackageOutcome,
@@ -23,6 +26,8 @@ import type {
   StorePackage,
   StorePackagePrice,
   UpdatePackageInput,
+  UserRecord,
+  UserWithSecret,
   WalletSummary,
 } from "./types";
 
@@ -108,6 +113,16 @@ const SCHEMA_STATEMENTS = [
     deposit_reference text unique not null,
     email text not null,
     amount_pesewas integer not null,
+    created_at text not null default (datetime('now'))
+  )`,
+  // Customer accounts. email is the natural key the rest of the schema already
+  // uses (orders and wallets are keyed by email), so an account is simply a
+  // verified credential for that address.
+  `create table if not exists users (
+    id text primary key,
+    email text unique not null,
+    name text,
+    password_hash text not null,
     created_at text not null default (datetime('now'))
   )`,
 ];
@@ -295,6 +310,96 @@ export function createSqliteStore(): Store {
       }
 
       logger.info({ backend: "sqlite", location, seeded }, "Database ready");
+    },
+
+    // --- Customer accounts ------------------------------------------------
+    async createUser(input: CreateUserInput): Promise<UserRecord | "email_taken"> {
+      const db = open();
+      const email = input.email.trim().toLowerCase();
+
+      const existing = db.prepare("select id from users where email = ? limit 1").get(email);
+      if (existing) return "email_taken";
+
+      const id = randomUUID();
+      try {
+        db.prepare("insert into users (id, email, name, password_hash) values (?, ?, ?, ?)").run(
+          id,
+          email,
+          input.name,
+          input.passwordHash,
+        );
+      } catch {
+        // A concurrent registration won the unique email index.
+        return "email_taken";
+      }
+
+      const row = db
+        .prepare("select id, email, name, created_at from users where id = ? limit 1")
+        .get(id);
+
+      if (!row) throw new Error("User insert did not return a row");
+      return mapUser(row);
+    },
+
+    async findUserByEmail(email: string): Promise<UserWithSecret | null> {
+      const row = open()
+        .prepare(
+          "select id, email, name, password_hash, created_at from users where email = ? limit 1",
+        )
+        .get(email.trim().toLowerCase());
+
+      if (!row) return null;
+      return { user: mapUser(row), passwordHash: String(row["password_hash"]) };
+    },
+
+    async findUserById(id: string): Promise<UserRecord | null> {
+      const row = open()
+        .prepare("select id, email, name, created_at from users where id = ? limit 1")
+        .get(id);
+
+      return row ? mapUser(row) : null;
+    },
+
+    async listAccountOrders(email: string, limit: number): Promise<AccountOrder[]> {
+      const rows = open()
+        .prepare(
+          `select o.reference, p.title, o.amount_kobo, o.status, o.paid_at, o.created_at
+             from orders o
+             join packages p on p.id = o.package_id
+            where lower(o.customer_email) = ?
+            order by o.created_at desc
+            limit ?`,
+        )
+        .all(email.trim().toLowerCase(), limit);
+
+      return rows.map((row) => ({
+        reference: String(row["reference"]),
+        title: String(row["title"]),
+        amountKobo: toNumber(row["amount_kobo"]),
+        status: String(row["status"]) as OrderStatus,
+        paidAt: row["paid_at"] === null || row["paid_at"] === undefined ? null : String(row["paid_at"]),
+        createdAt: row["created_at"] === null || row["created_at"] === undefined ? "" : String(row["created_at"]),
+      }));
+    },
+
+    async listAccountCodes(email: string, limit: number): Promise<AccountCode[]> {
+      const rows = open()
+        .prepare(
+          `select o.reference, p.title, p.betting_code, o.paid_at
+             from orders o
+             join packages p on p.id = o.package_id
+            where lower(o.customer_email) = ? and o.status = 'paid'
+            order by o.paid_at desc, o.created_at desc
+            limit ?`,
+        )
+        .all(email.trim().toLowerCase(), limit);
+
+      return rows.map((row) => ({
+        reference: String(row["reference"]),
+        title: String(row["title"]),
+        code: String(row["betting_code"]),
+        paidAt: row["paid_at"] === null || row["paid_at"] === undefined ? null : String(row["paid_at"]),
+      }));
     },
 
     async listActivePackages(): Promise<StorePackage[]> {
