@@ -15,5 +15,6 @@ router.use(ordersRouter);
 router.use(paymentsRouter);
 router.use(depositsRouter);
 router.use(adminRouter);
+router.use(accountRouter);
 
 export default router;
