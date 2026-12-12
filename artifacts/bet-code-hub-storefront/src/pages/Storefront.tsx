@@ -147,20 +147,6 @@ export default function Storefront() {
             </div>
             <div className="bch-hero-note"><LockKeyhole size={13} /> Checkout runs on Paystack · codes unlock after payment.</div>
           </div>
-          <div className="bch-feature-visual" aria-label="Football pitch graphic">
-            <div className="bch-visual-head">
-              <span className="bch-visual-label">The matchday notebook</span>
-              <span className="bch-demo-tag">LIVE OFFERS</span>
-            </div>
-            <div className="bch-pitch" aria-hidden="true">
-              <span className="bch-pitch-box left" />
-              <span className="bch-pitch-box right" />
-            </div>
-            <div className="bch-visual-foot">
-              <span className="bch-visual-caption">Read the game.<br />Choose with care.</span>
-              <span className="bch-visual-index">01 — 03</span>
-            </div>
-          </div>
         </section>
 
         <div className="bch-stat-strip" aria-label="Storefront details">
